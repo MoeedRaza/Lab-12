@@ -32,7 +32,7 @@ export function Navigation({ page }) {
     setSigningOut(true);
     setNotice(null);
     try {
-      await accountRequest('logout', { method: 'POST', body: '{}' });
+      await accountRequest('logout', { method: 'POST', data: {} });
       setData(null);
       location.assign('index.html');
     } catch (error) {

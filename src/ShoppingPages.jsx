@@ -51,7 +51,7 @@ export function CartPage() {
     try {
       const updatedCart = await storeRequest(`/cart/${productId}`, quantity === null
         ? { method: 'DELETE' }
-        : { method: 'PUT', body: JSON.stringify({ quantity }) });
+        : { method: 'PUT', data: { quantity } });
       setData(updatedCart);
       return true;
     } catch (error) {
@@ -118,7 +118,7 @@ export function CheckoutPage() {
     try {
       const order = await storeRequest('/orders', {
         method: 'POST',
-        body: JSON.stringify({ customer }),
+        data: { customer },
       });
       setCustomer(initialCustomer);
       setData([]);

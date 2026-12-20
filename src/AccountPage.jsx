@@ -25,7 +25,7 @@ export default function AccountPage({ signup = false }) {
     try {
       await accountRequest(signup ? 'signup' : 'login', {
         method: 'POST',
-        body: JSON.stringify(signup ? { username, email, password } : { username, password }),
+        data: signup ? { username, email, password } : { username, password },
       });
       location.assign('index.html');
     } catch (error) {
