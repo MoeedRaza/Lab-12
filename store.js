@@ -1,24 +1,24 @@
+import axios from 'axios';
+
 const storeHost = location.hostname === '127.0.0.1' ? '127.0.0.1' : 'localhost';
-const STORE_API = `http://${storeHost}:3000`;
+const api = axios.create({ baseURL: `http://${storeHost}:3000` });
 
 export async function storeRequest(path, options = {}) {
-  const response = await fetch(`${STORE_API}${path}`, {
-    credentials: /^\/(auth|cart|orders)(\/|$)/.test(path) ? 'include' : 'omit',
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...options.headers },
-  });
-
-  if (!response.ok) {
-    const body = await response.json().catch(() => null);
-    const error = new Error(body?.error || (response.status === 429
+  try {
+    const response = await api.request({
+      ...options,
+      url: path,
+      withCredentials: /^\/(auth|cart|orders)(\/|$)/.test(path),
+    });
+    return response.status === 204 ? undefined : response.data;
+  } catch (error) {
+    if (!axios.isAxiosError(error) || !error.response) throw error;
+    const { data, status } = error.response;
+    error.message = data?.error || (status === 429
       ? 'Too many attempts. Wait a minute and try again.'
-      : `Store API returned ${response.status}`));
-    error.status = response.status;
+      : `Store API returned ${status}`);
     throw error;
   }
-
-  if (response.status === 204) return;
-  return response.json();
 }
 
 export function accountRequest(action, options) {
@@ -35,7 +35,7 @@ export async function addCartItem(productId, quantity) {
   await cartSession;
   return storeRequest('/cart', {
     method: 'POST',
-    body: JSON.stringify({ productId, quantity }),
+    data: { productId, quantity },
   });
 }
 
